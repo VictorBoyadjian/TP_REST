@@ -1,0 +1,45 @@
+services:
+  mariadb:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tp_rest
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./SQL_init:/docker-entrypoint-initdb.d
+
+  api:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mariadb
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: tp_rest
+      JWT_SECRET: supersecretkey
+
+  product-apollo:
+    build: ./product-apollo
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mariadb
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: tp_rest
+      JWT_SECRET: supersecretkey
+
+volumes:
+  mariadb_data:

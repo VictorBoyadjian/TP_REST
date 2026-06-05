@@ -1,0 +1,134 @@
+openapi: "3.0.0"
+info:
+  title: API Gestion Produits
+  version: "1.0.0"
+  description: API REST avec champs pré-remplis dans Swagger
+
+components:
+  schemas:
+    Product:
+      type: object
+      required:
+        - description
+        - price
+        - quantity
+      properties:
+        id:
+          type: integer
+        description:
+          type: string
+          example: Un super produit
+        price:
+          type: number
+          example: 999.99
+        quantity:
+          type: integer
+          example: 10
+
+paths:
+  /products:
+    get:
+      summary: Récupérer tous les produits
+      tags:
+        - Products
+      responses:
+        "200":
+          description: Liste des produits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+    post:
+      summary: Créer un nouveau produit
+      tags:
+        - Products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Product"
+            example:
+              description: Un super produit
+              price: 999.99
+              quantity: 10
+      responses:
+        "201":
+          description: Produit créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      summary: Récupérer un produit par ID
+      tags:
+        - Products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Le produit trouvé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Produit non trouvé
+
+    put:
+      summary: Mettre à jour un produit
+      tags:
+        - Products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Product"
+            example:
+              description: Ordinateur portable MAJ
+              price: 899.99
+              quantity: 5
+      responses:
+        "200":
+          description: Produit mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Produit non trouvé
+
+    delete:
+      summary: Supprimer un produit
+      tags:
+        - Products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Produit supprimé
+        "404":
+          description: Produit non trouvé
